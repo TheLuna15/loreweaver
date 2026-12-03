@@ -1,6 +1,6 @@
 import { type Project, type Chapter } from './db'
 import { toast } from './toast'
-import { resolveImagesForExport, convertWebPToPng } from './chapterImages'
+import { resolveImagesForExport } from './chapterImages'
 
 function esc(s: string): string {
   return s
@@ -147,26 +147,35 @@ export async function exportHTML(project: Project, chapters: Chapter[]) {
   )
 }
 
+/** Word no muestra imágenes base64: las sustituimos por una nota de texto. */
+function stripImagesForWord(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  doc.querySelectorAll('img').forEach((img) => {
+    const alt = img.getAttribute('alt') || 'imagen'
+    const p = doc.createElement('p')
+    p.setAttribute('style', 'text-align:center;color:#888;font-style:italic')
+    p.textContent = `[Imagen: ${alt}]`
+    img.replaceWith(p)
+  })
+  return doc.documentElement.outerHTML
+}
+
 export async function exportDoc(project: Project, chapters: Chapter[]) {
-  // Un .doc no es más que HTML que Word sabe abrir.
-  // OJO: el BOM rompe el sniffing de Word (le hace preguntar la codificación),
-  // así que NO va. En su lugar: namespaces de Office + meta charset UTF-8,
-  // que le dicen a Word "esto es HTML en UTF-8" sin diálogo de conversión.
-  const html = await buildManuscriptHTML(project, chapters)
-  const wordHtml = (await convertWebPToPng(html))
-    .replace(
-      '<html lang="es">',
-      '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="es">',
-    )
-    .replace(
-      '<head>',
-      '<head>\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">',
-    )
-  download(
-    `${safeName(project.title)}.doc`,
-    wordHtml,
-    'application/msword',
+  let html = await buildManuscriptHTML(project, chapters)
+  
+  // Word no soporta imágenes base64 inline → las sustituimos por notas de texto
+  html = stripImagesForWord(html)
+  
+  html = html.replace(/<!doctype[^>]*>\s*/i, '')
+  html = html.replace(
+    /<html\b[^>]*>/i,
+    '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="es">',
   )
+  html = html.replace(
+    /<head>/i,
+    '<head><!--[if gte mso 9]><xml><o:DocumentProperties><o:Author>Loreweaver</o:Author></o:DocumentProperties></xml><![endif]-->\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">',
+  )
+  download(`${safeName(project.title)}.doc`, html, 'application/msword')
 }
 
 export async function exportPDF(project: Project, chapters: Chapter[]) {

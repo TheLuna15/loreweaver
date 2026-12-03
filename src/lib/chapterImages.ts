@@ -122,5 +122,5 @@ export async function convertWebPToPng(html: string): Promise<string> {
         }
       }),
   )
-  return doc.body.innerHTML
+    return doc.documentElement.outerHTML
 }
