@@ -156,7 +156,7 @@ export function ProjectsPage() {
       <main className="mx-auto max-w-6xl px-6 py-8">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">Mis universos de escritura</h2>
+            <h2 className="font-serif text-2xl font-semibold">Tus proyectos</h2>
             <p className="text-sm text-muted-foreground">
               {projects === undefined
                 ? 'Cargando…'
