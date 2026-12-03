@@ -1,5 +1,6 @@
 import { type Project, type Chapter } from './db'
 import { toast } from './toast'
+import { resolveImagesForExport, convertWebPToPng } from './chapterImages'
 
 function esc(s: string): string {
   return s
@@ -35,13 +36,25 @@ function cleanContent(html: string): string {
   return doc.body.innerHTML
 }
 
+/** cleanContent + resolver referencias `image://id` → base64 para el manuscrito. */
+async function prepareContent(html: string): Promise<string> {
+  if (!html) return ''
+  const resolved = await resolveImagesForExport(html)
+  return cleanContent(resolved)
+}
+
 /** Construye el manuscrito completo como HTML con estilo de libro. */
-export function buildManuscriptHTML(
+export async function buildManuscriptHTML(
   project: Project,
   chapters: Chapter[],
-): string {
+): Promise<string> {
   // Orden de lectura garantizado.
   const ordered = [...chapters].sort((a, b) => a.order - b.order)
+
+  // Resolver imágenes de TODOS los capítulos en paralelo, antes de armar el HTML.
+  const contents = await Promise.all(
+    ordered.map((c) => prepareContent(c.content)),
+  )
 
   const toc = ordered
     .map(
@@ -58,7 +71,7 @@ export function buildManuscriptHTML(
     <section class="chapter">
       <p class="chapter-num">Capítulo ${i + 1}</p>
       <h2>${esc(c.title || 'Sin título')}</h2>
-      ${cleanContent(c.content) || '<p></p>'}
+      ${contents[i] || '<p></p>'}
     </section>`,
     )
     .join('\n')
@@ -97,6 +110,7 @@ export function buildManuscriptHTML(
   h1, h2, h3 { font-family: Georgia, serif; }
   ul, ol { padding-left: 1.5em; }
   hr { border: none; border-top: 1px solid #ddd; margin: 1.5em 0; }
+  img { max-width: 100%; height: auto; display: block; margin: 1.5em auto; }
   @media print { body { max-width: none; margin: 0; } }
 </style>
 </head>
@@ -125,26 +139,39 @@ function download(filename: string, content: string, type: string) {
   URL.revokeObjectURL(url)
 }
 
-export function exportHTML(project: Project, chapters: Chapter[]) {
+export async function exportHTML(project: Project, chapters: Chapter[]) {
   download(
     `${safeName(project.title)}.html`,
-    buildManuscriptHTML(project, chapters),
+    await buildManuscriptHTML(project, chapters),
     'text/html;charset=utf-8',
   )
 }
 
-export function exportDoc(project: Project, chapters: Chapter[]) {
-  // Un .doc no es más que HTML que Word sabe abrir (con BOM para acentos).
+export async function exportDoc(project: Project, chapters: Chapter[]) {
+  // Un .doc no es más que HTML que Word sabe abrir.
+  // OJO: el BOM rompe el sniffing de Word (le hace preguntar la codificación),
+  // así que NO va. En su lugar: namespaces de Office + meta charset UTF-8,
+  // que le dicen a Word "esto es HTML en UTF-8" sin diálogo de conversión.
+  const html = await buildManuscriptHTML(project, chapters)
+  const wordHtml = (await convertWebPToPng(html))
+    .replace(
+      '<html lang="es">',
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="es">',
+    )
+    .replace(
+      '<head>',
+      '<head>\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">',
+    )
   download(
     `${safeName(project.title)}.doc`,
-    '﻿' + buildManuscriptHTML(project, chapters),
+    wordHtml,
     'application/msword',
   )
 }
 
-export function exportPDF(project: Project, chapters: Chapter[]) {
-  // Abre una ventana con el manuscrito y lanza el diálogo de impresión,
-  // donde el usuario elige "Guardar como PDF". Calidad tipográfica perfecta.
+export async function exportPDF(project: Project, chapters: Chapter[]) {
+  // La ventana se abre PRIMERO (síncrona con el clic) para que el bloqueador
+  // de popups no la corte; el manuscrito se resuelve después.
   const w = window.open('', '_blank')
   if (!w) {
     toast(
@@ -153,8 +180,10 @@ export function exportPDF(project: Project, chapters: Chapter[]) {
     )
     return
   }
+  toast('Abriendo el diálogo de impresión…', 'info')
+  const html = await buildManuscriptHTML(project, chapters)
   w.document.open()
-  w.document.write(buildManuscriptHTML(project, chapters))
+  w.document.write(html)
   w.document.close()
   w.focus()
   // Imprimir cuando el documento haya terminado de renderizar (no un timeout

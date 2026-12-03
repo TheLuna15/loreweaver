@@ -15,7 +15,7 @@ export function ExportMenu({ projectId }: { projectId: string }) {
   )
   const disabled = !project || !chapters || chapters.length === 0
 
-  async function run(fn: (p: Project, c: Chapter[]) => void) {
+  async function run(fn: (p: Project, c: Chapter[]) => void | Promise<void>) {
     if (!project) return
     // Guardar lo último que se esté escribiendo y releer fresco de la BD, para
     // no exportar contenido viejo (el editor autoguarda con 500 ms de retraso).
@@ -25,16 +25,15 @@ export function ExportMenu({ projectId }: { projectId: string }) {
       .equals(projectId)
       .sortBy('order')
     if (!fresh.length) return
-    fn(project, fresh)
+    await fn(project, fresh)
     setOpen(false)
-    if (fn === exportPDF) toast('Abriendo el diálogo de impresión…', 'info')
-    else toast('Manuscrito exportado ✓')
+    if (fn !== exportPDF) toast('Manuscrito exportado ✓')
   }
 
   const items: {
     label: string
     icon: typeof FileText
-    fn: (p: Project, c: Chapter[]) => void
+    fn: (p: Project, c: Chapter[]) => void | Promise<void>
   }[] = [
     { label: 'Exportar a PDF', icon: FileText, fn: exportPDF },
     { label: 'Word (.doc)', icon: FileType, fn: exportDoc },

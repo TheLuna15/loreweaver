@@ -93,3 +93,34 @@ function blobToDataURL(blob: Blob): Promise<string> {
     r.readAsDataURL(blob)
   })
 }
+
+/**
+ * Word no soporta WebP: re-codifica las data:image/webp a PNG para el .doc.
+ * (Chrome decodifica WebP sin problema, por eso HTML/PDF exportados sí se ven.)
+ */
+export async function convertWebPToPng(html: string): Promise<string> {
+  if (!html.includes('data:image/webp')) return html
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  await Promise.all(
+    Array.from(doc.querySelectorAll('img'))
+      .filter((img) =>
+        (img.getAttribute('src') || '').startsWith('data:image/webp'),
+      )
+      .map(async (img) => {
+        try {
+          const bitmap = await createImageBitmap(
+            await (await fetch(img.getAttribute('src') as string)).blob(),
+          )
+          const canvas = document.createElement('canvas')
+          canvas.width = bitmap.width
+          canvas.height = bitmap.height
+          canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
+          bitmap.close()
+          img.setAttribute('src', canvas.toDataURL('image/png'))
+        } catch {
+          /* si algo falla, deja la imagen como estaba */
+        }
+      }),
+  )
+  return doc.body.innerHTML
+}
