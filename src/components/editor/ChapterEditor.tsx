@@ -5,6 +5,12 @@ import Placeholder from '@tiptap/extension-placeholder'
 import Mention from '@tiptap/extension-mention'
 import { makeMentionSuggestion } from './mentionSuggestion'
 import Image from '@tiptap/extension-image'
+import { toast } from '@/lib/toast'
+import {
+  saveChapterImage,
+  hydrateChapterHtml,
+  dehydrateChapterHtml,
+} from '@/lib/chapterImages'
 import {
   Bold,
   Italic,
@@ -98,25 +104,40 @@ function ToolbarButton({
 }
 
 
-function insertImage(editor: Editor) {
+function insertImage(
+  editor: Editor,
+  chapter: Chapter,
+  blobToId: { current: Map<string, string> },
+) {
   const input = document.createElement('input')
   input.type = 'file'
   input.accept = 'image/*'
-  input.onchange = () => {
+  input.onchange = async () => {
     const file = input.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      editor
-        .chain()
-        .focus()
-        .setImage({ src: reader.result as string, alt: file.name })
-        .run()
+    try {
+      // Opción B: la imagen va a la tabla images; el editor usa su blob URL
+      const { id, url } = await saveChapterImage(
+        chapter.id,
+        chapter.projectId,
+        file,
+      )
+      blobToId.current.set(url, id)
+      editor.chain().focus().setImage({ src: url, alt: file.name }).run()
+    } catch {
+      toast('No se pudo insertar la imagen', 'error')
     }
-    reader.readAsDataURL(file) // convierte la imagen a base64 (Opción A)
   }
   input.click()
-}function Toolbar({ editor }: { editor: Editor }) {
+}function Toolbar({
+  editor,
+  chapter,
+  blobToId,
+}: {
+  editor: Editor
+  chapter: Chapter
+  blobToId: { current: Map<string, string> }
+}) {
   // Forzamos re-render al cambiar la seleccion para resaltar botones activos
   const [, force] = useState(0)
   useEffect(() => {
@@ -206,7 +227,7 @@ function insertImage(editor: Editor) {
       </ToolbarButton>
       <ToolbarButton
         title="Insertar imagen"
-        onClick={() => insertImage(editor)}
+        onClick={() => insertImage(editor, chapter, blobToId)}
       >
         <ImagePlus size={16} />
       </ToolbarButton>
@@ -327,52 +348,72 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
     else patchTimer.current = window.setTimeout(() => void flushPatch(), 500)
   }
 
-  const editor = useEditor({
-    autofocus: 'end',
-    extensions: [
-      StarterKit,
-      ManuscriptFormat,
-      LocateHighlight,
-      Placeholder.configure({
-        placeholder: 'Había una vez… empieza a escribir tu historia aquí.',
-      }),
-      Image.configure({
-        inline: false,
-        allowBase64: true,
-        HTMLAttributes: {
-          style: 'max-width: 100%; height: auto; border-radius: 8px; margin: 1em 0;',
+    // --- Imágenes por referencia (Opción B) ---
+  const blobToId = useRef(new Map<string, string>())
+  const [readyHtml, setReadyHtml] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    void hydrateChapterHtml(chapter.content, chapter.id, chapter.projectId).then(
+      (r) => {
+        if (cancelled) return
+        blobToId.current = r.blobToId
+        setReadyHtml(r.html)
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [chapter.id])
+  const editor = useEditor(
+    {
+      autofocus: 'end',
+      extensions: [
+        StarterKit,
+        ManuscriptFormat,
+        LocateHighlight,
+        Placeholder.configure({
+          placeholder: 'Había una vez… empieza a escribir tu historia aquí.',
+        }),
+        Image.configure({
+          inline: false,
+          allowBase64: true,
+          HTMLAttributes: {
+            style:
+              'max-width: 100%; height: auto; border-radius: 8px; margin: 1em 0;',
+          },
+        }),
+        Mention.configure({
+          HTMLAttributes: { class: 'mention' },
+          renderText: ({ node }) => `@${node.attrs.label ?? node.attrs.id}`,
+          suggestion: makeMentionSuggestion(chapter.projectId),
+        }),
+      ],
+      content: readyHtml ?? '<p></p>', // ✏️ CAMBIO 1: hidratado cuando esté listo
+      onUpdate: ({ editor }) => {
+        // ✏️ CAMBIO 2: deshidratar antes de guardar (nunca blobs en la BD)
+        const html = dehydrateChapterHtml(editor.getHTML(), blobToId.current)
+        const wc = countWords(html)
+        setWords(wc)
+        const delta = wc - lastWords.current
+        lastWords.current = wc
+        if (delta > 0) void logWords(delta)
+        patch({ content: html, wordCount: wc })
+      },
+      editorProps: {
+        attributes: {
+          spellcheck: 'true',
+          class: cn(
+            'tiptap min-h-[55vh] max-w-none leading-[1.85]',
+            editorFont === 'serif'
+              ? 'font-serif text-[1.13rem]'
+              : 'font-sans text-[1.02rem]',
+          ),
         },
-      }),
-      Mention.configure({
-        HTMLAttributes: { class: 'mention' },
-        renderText: ({ node }) => `@${node.attrs.label ?? node.attrs.id}`,
-        suggestion: makeMentionSuggestion(chapter.projectId),
-      }),
-    ],
-    content: chapter.content || '<p></p>',
-    onUpdate: ({ editor }) => {
-      const html = editor.getHTML()
-      const wc = countWords(html)
-      setWords(wc)
-      const delta = wc - lastWords.current
-      lastWords.current = wc
-      if (delta > 0) void logWords(delta)
-      patch({ content: html, wordCount: wc })
-    },
-    editorProps: {
-      attributes: {
-        // Corrector ortográfico nativo del navegador (subrayado rojo), en todos
-        // los idiomas que tenga el dispositivo. Sin diccionarios que inflen la app.
-        spellcheck: 'true',
-        class: cn(
-          'tiptap min-h-[55vh] max-w-none leading-[1.85]',
-          editorFont === 'serif'
-            ? 'font-serif text-[1.13rem]'
-            : 'font-sans text-[1.02rem]',
-        ),
       },
     },
-  })
+    [readyHtml], // ✏️ CAMBIO 3: recrear el editor cuando llega el contenido
+  )
 
   // Guardar lo pendiente al desmontar (cambio de capítulo)
   useEffect(() => {
@@ -487,7 +528,7 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
 
       {/* Barra de herramientas (sticky) */}
       <div className="sticky top-0 z-10 -mx-6 mt-4 bg-background/80 px-6 py-2 backdrop-blur">
-        {editor && <Toolbar editor={editor} />}
+        {editor && readyHtml !== null && <Toolbar editor={editor} chapter={chapter} blobToId={blobToId} />}
       </div>
 
       {/* Lienzo de escritura */}
