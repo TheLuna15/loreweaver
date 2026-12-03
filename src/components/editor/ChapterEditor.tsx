@@ -451,14 +451,19 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
 
   // Al restaurar una versión del historial: recargar el editor con ese texto
   // (cambio externo explícito; no interfiere con la escritura normal).
-  function handleRestored(content: string, wordCount: number) {
+  // Opcion B: la version guardada usa image://id -> hidratar para mostrarlas,
+  // y persistir deshidratado para que la BD no quede con el texto anterior.
+  async function handleRestored(content: string, wordCount: number) {
     if (!editor) return
-    editor.commands.setContent(content || '<p></p>', { emitUpdate: false })
+    const r = await hydrateChapterHtml(content, chapter.id, chapter.projectId)
+    blobToId.current = r.blobToId
+    editor.commands.setContent(r.html || '<p></p>', { emitUpdate: false })
+    patch({ content: dehydrateChapterHtml(r.html, blobToId.current), wordCount })
     setWords(wordCount)
     lastWords.current = wordCount
     setSaved(true)
   }
-
+  
   return (
     <div className="mx-auto flex h-full w-full max-w-3xl flex-col px-6">
       {/* Cabecera del capítulo */}
