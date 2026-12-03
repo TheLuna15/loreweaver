@@ -100,9 +100,9 @@ export function WikiDetail({
   }
 
   async function onUpload(e: ChangeEvent<HTMLInputElement>) {
-    const files = e.target.files
+    const files = e.target.files ? Array.from(e.target.files) : []
     e.target.value = ''
-    if (!files || files.length === 0) return
+    if (files.length === 0) return
     setUploading(true)
     try {
       const added = await addImages(entry.id, entry.projectId, files)
