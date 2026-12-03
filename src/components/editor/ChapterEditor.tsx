@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import Mention from '@tiptap/extension-mention'
 import { makeMentionSuggestion } from './mentionSuggestion'
+import Image from '@tiptap/extension-image'
 import {
   Bold,
   Italic,
@@ -17,6 +18,7 @@ import {
   Minus,
   Undo2,
   Redo2,
+  ImagePlus,
   Check,
   Loader2,
   History,
@@ -95,7 +97,26 @@ function ToolbarButton({
   )
 }
 
-function Toolbar({ editor }: { editor: Editor }) {
+
+function insertImage(editor: Editor) {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = 'image/*'
+  input.onchange = () => {
+    const file = input.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      editor
+        .chain()
+        .focus()
+        .setImage({ src: reader.result as string, alt: file.name })
+        .run()
+    }
+    reader.readAsDataURL(file) // convierte la imagen a base64 (Opción A)
+  }
+  input.click()
+}function Toolbar({ editor }: { editor: Editor }) {
   // Forzamos re-render al cambiar la seleccion para resaltar botones activos
   const [, force] = useState(0)
   useEffect(() => {
@@ -182,6 +203,12 @@ function Toolbar({ editor }: { editor: Editor }) {
         onClick={() => editor.chain().focus().setHorizontalRule().run()}
       >
         <Minus size={16} />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Insertar imagen"
+        onClick={() => insertImage(editor)}
+      >
+        <ImagePlus size={16} />
       </ToolbarButton>
       <Divider />
       <ToolbarButton
@@ -308,6 +335,13 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
       LocateHighlight,
       Placeholder.configure({
         placeholder: 'Había una vez… empieza a escribir tu historia aquí.',
+      }),
+      Image.configure({
+        inline: false,
+        allowBase64: true,
+        HTMLAttributes: {
+          style: 'max-width: 100%; height: auto; border-radius: 8px; margin: 1em 0;',
+        },
       }),
       Mention.configure({
         HTMLAttributes: { class: 'mention' },
