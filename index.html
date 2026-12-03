@@ -1,13 +1,39 @@
 <!doctype html>
 <html lang="es">
   <head>
-    <meta charset="UTF-8" />
+  <meta charset="UTF-8" />
+        <script>
+        try {
+          var stored = JSON.parse(localStorage.getItem('cosmia-ui') || '{}');
+          var theme = (stored.state && stored.state.theme) || 'system';
+          var isDark =
+            theme === 'dark' ||
+            (theme === 'system' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+          // 1) meta color-scheme dinámico (canvas del navegador)
+          var meta = document.createElement('meta');
+          meta.name = 'color-scheme';
+          meta.content = isDark ? 'dark' : 'light';
+          document.head.appendChild(meta);
+
+          // 2) style con VARIABLES reactivas, no colores fijos
+          var s = document.createElement('style');
+          s.textContent =
+            'html,body{margin:0;padding:0;background:var(--lw-bg);color:var(--lw-fg)}' +
+            ':root{--lw-bg:#f7f6f3;--lw-fg:#211f1d}' +
+            '.dark{--lw-bg:#131119;--lw-fg:#eceaf3}';
+          document.documentElement.appendChild(s);
+
+          // 3) la clase dark al inicio (si toca) — React la mantiene después
+          if (isDark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#8b5cf6" />
-    <meta name="color-scheme" content="light dark" />
     <title>Loreweaver — Estudio de escritura</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,7 +43,19 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Splash screen: React lo reemplaza al montar -->
+      <div
+        style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center"
+      >
+        <div
+          style="width:30px;height:30px;border-radius:50%;border:3px solid rgba(139,92,246,.25);border-top-color:#8b5cf6;animation:lwsplash .9s linear infinite"
+        ></div>
+      </div>
+      <style>
+        @keyframes lwsplash { to { transform: rotate(360deg) } }
+      </style>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
