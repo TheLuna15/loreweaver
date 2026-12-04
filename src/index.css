@@ -148,8 +148,7 @@
 }
 .tiptap p {
   margin: 0 0 1em;
-  /* Sangría de primera línea (estilo libro), como el manuscrito exportado. */
-  text-indent: 1.4em;
+  text-indent: 0;
 }
 /* El primer párrafo va a ras por convención… */
 .tiptap > p:first-of-type {

@@ -102,7 +102,7 @@ export async function buildManuscriptHTML(
     font-size: 0.8em; color: #999; margin: 0 0 0.3em; text-indent: 0;
   }
   h2 { font-size: 1.6em; margin: 0.2em 0 1.6em; text-align: center; font-weight: 600; }
-  p { margin: 0 0 0.15rem; text-indent: 1.4em; }
+  p { margin: 0 0 0.15rem; text-indent: 0; }
   .chapter > p:first-of-type { text-indent: 0; }
   p.no-sangria { text-indent: 0; }
   .chapter p.sangria-on { text-indent: 1.4em; }

@@ -58,21 +58,9 @@ import { useUi } from '@/store/ui'
  * explícito ('on'/'off') y, si es por defecto (null), la convención de libro: el
  * primer párrafo va a ras y el resto sangrado. Así el botón "alterna lo que ves".
  */
+/** ¿El párrafo actual tiene sangría EXPLÍCITA activada? */
 function paragraphIndented(editor: Editor): boolean {
-  const s = editor.getAttributes('paragraph').sangria
-  if (s === 'on') return true
-  if (s === 'off') return false
-  try {
-    const { $from } = editor.state.selection
-    const myPos = $from.before(1)
-    let firstPara = -1
-    editor.state.doc.forEach((node, offset) => {
-      if (firstPara === -1 && node.type.name === 'paragraph') firstPara = offset
-    })
-    return myPos !== firstPara
-  } catch {
-    return true
-  }
+  return editor.getAttributes('paragraph').sangria === 'on'
 }
 
 function ToolbarButton({
@@ -294,7 +282,7 @@ function toggleAlign(editor: Editor, align: 'left' | 'center' | 'right') {
         <MessageSquare size={16} />
       </ToolbarButton>
       <ToolbarButton
-        title="Sangría de primera línea (clic para ponerla o quitarla en este párrafo)"
+        title="Sangría de primera línea (clic para activarla o quitarla en este párrafo)"
         disabled={!editor.isActive('paragraph')}
         active={editor.isActive('paragraph') && paragraphIndented(editor)}
         onClick={() => {
@@ -302,7 +290,7 @@ function toggleAlign(editor: Editor, align: 'left' | 'center' | 'right') {
           editor
             .chain()
             .focus()
-            .updateAttributes('paragraph', { sangria: ind ? 'off' : 'on' })
+            .updateAttributes('paragraph', { sangria: ind ? null : 'on' })
             .run()
         }}
       >
