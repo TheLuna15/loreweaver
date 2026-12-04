@@ -126,7 +126,14 @@ function insertImage(
         file,
       )
       blobToId.current.set(url, id)
-      editor.chain().focus().setImage({ src: url, alt: file.name }).run()
+      // Heredar la alineación del párrafo actual (si tiene)
+      const currentAlign = editor.getAttributes('paragraph').align || null
+      editor
+        .chain()
+        .focus()
+        .setImage({ src: url, alt: file.name })
+        .updateAttributes('image', { align: currentAlign })
+        .run()
     } catch {
       toast('No se pudo insertar la imagen', 'error')
     }
