@@ -112,7 +112,7 @@ function insertImage(
         chapter.projectId,
         file,
       )
-      blobToId.current.set(url, id)
+            blobToId.current.set(url, id)
       // Heredar la alineación del párrafo actual (si tiene)
       const currentAlign = editor.getAttributes('paragraph').align ?? null
       editor
@@ -445,6 +445,30 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
               ? 'font-serif text-[1.13rem]'
               : 'font-sans text-[1.02rem]',
           ),
+        },
+        handleKeyDown: (view, event) => {
+          // Heredar sangría al presionar Enter
+          if (event.key === 'Enter' && !event.shiftKey) {
+            const { $from } = view.state.selection
+            const currentPara = $from.parent
+            if (currentPara.type.name === 'paragraph') {
+              const sangria = currentPara.attrs.sangria
+              // Programar la herencia después de que TipTap cree el nuevo párrafo
+              setTimeout(() => {
+                const { $from: newFrom } = view.state.selection
+                const newPara = newFrom.parent
+                if (newPara.type.name === 'paragraph' && newPara.attrs.sangria !== sangria) {
+                  view.dispatch(
+                    view.state.tr.setNodeMarkup(newFrom.before(), undefined, {
+                      ...newPara.attrs,
+                      sangria,
+                    })
+                  )
+                }
+              }, 0)
+            }
+          }
+          return false
         },
       },
     },
