@@ -82,8 +82,8 @@ export function WritePage() {
       {!focus && (
         <div
           className={cn(
-            'z-30 flex w-72 max-w-[85vw] shrink-0 flex-col border-r border-border bg-card transition-transform duration-200',
-            'absolute inset-y-0 left-0 md:static md:max-w-none md:translate-x-0 md:bg-card/40',
+            'z-30 flex w-72 max-w-[85vw] shrink-0 flex-col border-r border-border bg-background transition-transform duration-200',
+            'absolute inset-y-0 left-0 md:static md:max-w-none md:translate-x-0 md:bg-background/40',
             chaptersOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
           )}
         >

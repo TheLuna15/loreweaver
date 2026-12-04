@@ -64,7 +64,7 @@ export function ProjectLayout() {
 
       <aside
         className={cn(
-          'z-50 flex shrink-0 flex-col border-r border-border bg-card transition-all duration-200',
+          'z-50 flex shrink-0 flex-col border-r border-border bg-background transition-all duration-200',
           // Móvil/tablet: cajón fijo que entra desde la izquierda.
           'fixed inset-y-0 left-0 w-64 lg:static',
           mobileNav ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
@@ -168,7 +168,7 @@ export function ProjectLayout() {
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-card">
         {/* Barra superior solo en móvil/tablet: abre el menú. */}
         <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 lg:hidden">
           <button
