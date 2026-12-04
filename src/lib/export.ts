@@ -110,7 +110,7 @@ export async function buildManuscriptHTML(
   h1, h2, h3 { font-family: Georgia, serif; }
   ul, ol { padding-left: 1.5em; }
   hr { border: none; border-top: 1px solid #ddd; margin: 1.5em 0; }
-  img { max-width: 100%; height: auto; display: block; margin: 1.5em auto; }
+  img { max-width: 100%; height: auto; display: block; margin: 1.5em 0; }
   @media print { body { max-width: none; margin: 0; } }
 </style>
 </head>

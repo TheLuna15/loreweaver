@@ -33,6 +33,9 @@ import {
   Pilcrow,
   IndentIncrease,
   IndentDecrease,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
 } from 'lucide-react'
 import { db, type Chapter } from '@/lib/db'
 import {
@@ -129,6 +132,22 @@ function insertImage(
     }
   }
   input.click()
+}/** Nodo al que se le aplica la alineación: imagen > título > párrafo. */
+function alignTarget(editor: Editor): 'image' | 'heading' | 'paragraph' {
+  if (editor.isActive('image')) return 'image'
+  if (editor.isActive('heading')) return 'heading'
+  return 'paragraph'
+}
+
+/** Clic en el botón: pone la alineación o la quita si ya estaba (toggle). */
+function toggleAlign(editor: Editor, align: 'left' | 'center' | 'right') {
+  const type = alignTarget(editor)
+  const current = editor.getAttributes(type).align
+  editor
+    .chain()
+    .focus()
+    .updateAttributes(type, { align: current === align ? null : align })
+    .run()
 }function Toolbar({
   editor,
   chapter,
@@ -230,6 +249,27 @@ function insertImage(
         onClick={() => insertImage(editor, chapter, blobToId)}
       >
         <ImagePlus size={16} />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Alinear a la izquierda"
+        active={editor.getAttributes(alignTarget(editor)).align === 'left'}
+        onClick={() => toggleAlign(editor, 'left')}
+      >
+        <AlignLeft size={16} />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Centrar"
+        active={editor.getAttributes(alignTarget(editor)).align === 'center'}
+        onClick={() => toggleAlign(editor, 'center')}
+      >
+        <AlignCenter size={16} />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Alinear a la derecha"
+        active={editor.getAttributes(alignTarget(editor)).align === 'right'}
+        onClick={() => toggleAlign(editor, 'right')}
+      >
+        <AlignRight size={16} />
       </ToolbarButton>
       <Divider />
       <ToolbarButton
