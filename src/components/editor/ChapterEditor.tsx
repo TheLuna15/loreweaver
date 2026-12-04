@@ -106,7 +106,6 @@ function ToolbarButton({
   )
 }
 
-
 function insertImage(
   editor: Editor,
   chapter: Chapter,
@@ -127,7 +126,7 @@ function insertImage(
       )
       blobToId.current.set(url, id)
       // Heredar la alineación del párrafo actual (si tiene)
-      const currentAlign = editor.getAttributes('paragraph').align || null
+      const currentAlign = editor.getAttributes('paragraph').align ?? null
       editor
         .chain()
         .focus()
@@ -139,7 +138,8 @@ function insertImage(
     }
   }
   input.click()
-}/** Nodo al que se le aplica la alineación: imagen > título > párrafo. */
+}
+/** Nodo al que se le aplica la alineación: imagen > título > párrafo. */
 function alignTarget(editor: Editor): 'image' | 'heading' | 'paragraph' {
   if (editor.isActive('image')) return 'image'
   if (editor.isActive('heading')) return 'heading'
