@@ -218,6 +218,28 @@ function toggleAlign(editor: Editor, align: 'left' | 'center' | 'right') {
       </ToolbarButton>
       <Divider />
       <ToolbarButton
+        title="Alinear a la izquierda"
+        active={editor.getAttributes(alignTarget(editor)).align === 'left'}
+        onClick={() => toggleAlign(editor, 'left')}
+      >
+        <AlignLeft size={16} />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Centrar"
+        active={editor.getAttributes(alignTarget(editor)).align === 'center'}
+        onClick={() => toggleAlign(editor, 'center')}
+      >
+        <AlignCenter size={16} />
+      </ToolbarButton>
+      <ToolbarButton
+        title="Alinear a la derecha"
+        active={editor.getAttributes(alignTarget(editor)).align === 'right'}
+        onClick={() => toggleAlign(editor, 'right')}
+      >
+        <AlignRight size={16} />
+      </ToolbarButton>
+      <Divider />
+      <ToolbarButton
         title="Cita"
         active={editor.isActive('blockquote')}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
@@ -249,27 +271,6 @@ function toggleAlign(editor: Editor, align: 'left' | 'center' | 'right') {
         onClick={() => insertImage(editor, chapter, blobToId)}
       >
         <ImagePlus size={16} />
-      </ToolbarButton>
-      <ToolbarButton
-        title="Alinear a la izquierda"
-        active={editor.getAttributes(alignTarget(editor)).align === 'left'}
-        onClick={() => toggleAlign(editor, 'left')}
-      >
-        <AlignLeft size={16} />
-      </ToolbarButton>
-      <ToolbarButton
-        title="Centrar"
-        active={editor.getAttributes(alignTarget(editor)).align === 'center'}
-        onClick={() => toggleAlign(editor, 'center')}
-      >
-        <AlignCenter size={16} />
-      </ToolbarButton>
-      <ToolbarButton
-        title="Alinear a la derecha"
-        active={editor.getAttributes(alignTarget(editor)).align === 'right'}
-        onClick={() => toggleAlign(editor, 'right')}
-      >
-        <AlignRight size={16} />
       </ToolbarButton>
       <Divider />
       <ToolbarButton
