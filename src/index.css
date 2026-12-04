@@ -204,6 +204,13 @@
   height: 0;
   pointer-events: none;
 }
+/* Indicador visual de imagen seleccionada (borde con color de acento).
+   Tiptap agrega la clase ProseMirror-selectednode al nodo con el cursor.
+   Usamos outline (no border) para que la imagen no "salte" de tamaño. */
+.tiptap img.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .mention {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
