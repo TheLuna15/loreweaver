@@ -120,7 +120,7 @@ export function ProjectLayout() {
                   sidebarCollapsed && 'lg:justify-center lg:px-0',
                   isActive
                     ? 'bg-accent/12 text-accent'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    : 'text-foreground/85 hover:bg-muted',
                 )
               }
             >
