@@ -416,7 +416,7 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
           allowBase64: true,
           HTMLAttributes: {
             style:
-              'max-width: 100%; height: auto; border-radius: 8px; margin: 1em 0;',
+              'max-width: 100%; height: auto; margin: 1em 0;',
           },
         }),
         Mention.configure({
