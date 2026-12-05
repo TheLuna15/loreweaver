@@ -528,7 +528,7 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
   }
   
   return (
-    <div className="mx-auto flex h-full w-full max-w-3xl flex-col px-6">
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-6">
       {/* Cabecera del capítulo */}
       <div className="flex items-center gap-3 pt-8">
         <input
@@ -594,7 +594,7 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
         </div>
       </div>
 
-      {/* Barra de herramientas (sticky) */}
+            {/* Barra de herramientas (sticky) */}
       <div className="sticky top-0 z-10 -mx-6 mt-4 px-6 py-2 pointer-events-none">
         {editor && readyHtml !== null && (
           <Toolbar editor={editor} chapter={chapter} blobToId={blobToId} />
