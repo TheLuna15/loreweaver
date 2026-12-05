@@ -167,7 +167,8 @@ function toggleAlign(editor: Editor, align: 'left' | 'center' | 'right') {
   const Divider = () => <div className="mx-1 h-5 w-px bg-border" />
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 rounded-xl border border-border bg-card p-1 shadow-sm">
+<div className="pointer-events-auto flex flex-wrap items-center gap-0.6 rounded-xl border border-black/15 
+dark:border-white/20 bg-card p-2 shadow-[0_4px_16px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.15)]">
       <ToolbarButton
         title="Negrita (Ctrl+B)"
         active={editor.isActive('bold')}
@@ -592,8 +593,10 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
       </div>
 
       {/* Barra de herramientas (sticky) */}
-      <div className="sticky top-0 z-10 -mx-6 mt-4 bg-background/80 px-6 py-2 backdrop-blur">
-        {editor && readyHtml !== null && <Toolbar editor={editor} chapter={chapter} blobToId={blobToId} />}
+      <div className="sticky top-0 z-10 -mx-6 mt-4 px-6 py-2 pointer-events-none">
+        {editor && readyHtml !== null && (
+          <Toolbar editor={editor} chapter={chapter} blobToId={blobToId} />
+        )}
       </div>
 
       {/* Lienzo de escritura */}
