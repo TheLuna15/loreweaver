@@ -168,7 +168,9 @@ function toggleAlign(editor: Editor, align: 'left' | 'center' | 'right') {
 
   return (
 <div className="pointer-events-auto flex flex-wrap items-center gap-0.6 rounded-xl border border-black/15 
-dark:border-white/20 bg-card p-2 shadow-[0_4px_16px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.15)]">
+dark:border-white/20 bg-card p-1 shadow-[0_0_18px_1px_var(--background)] 
+dark:shadow-[0_0_25px_4px_var(--background)]">
+
       <ToolbarButton
         title="Negrita (Ctrl+B)"
         active={editor.isActive('bold')}
