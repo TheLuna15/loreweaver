@@ -209,7 +209,7 @@ export function WritePage() {
             title={focus ? 'Salir del modo enfoque' : 'Modo enfoque'}
             aria-label={focus ? 'Salir del modo enfoque' : 'Modo enfoque'}
             className={cn(
-              'fixed right-5 top-3 z-20 h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground',
+              'fixed right-5 top-3 z-30 h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground',
               focus ? 'flex' : 'hidden md:flex',
             )}
           >

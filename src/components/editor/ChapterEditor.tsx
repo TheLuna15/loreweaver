@@ -529,7 +529,7 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
   
   return (
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-6">
-      {/* Cabecera del capítulo */}
+        {/* Cabecera transitoria: título + estado (se va con el scroll) */}
       <div className="flex items-center gap-3 pt-8">
         <input
           value={title}
@@ -557,45 +557,48 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
         </select>
       </div>
 
-      <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
-        <span>{words.toLocaleString('es-ES')} palabras</span>
-        <span className="flex items-center gap-1">
-          {saved ? (
-            <>
-              <Check size={13} /> Guardado
-            </>
-          ) : (
-            <>
-              <Loader2 size={13} className="animate-spin" /> Guardando…
-            </>
-          )}
-        </span>
-        <div className="ml-auto flex items-center gap-1">
-          <button
-            onClick={() => {
-              void flushPatch()
-              setStyleOpen(true)
-            }}
-            title="Estilo: repeticiones y vocabulario"
-            className="flex items-center gap-1 rounded-md px-2 py-1 transition hover:bg-muted hover:text-foreground"
-          >
-            <Sparkles size={13} /> Estilo
-          </button>
-          <button
-            onClick={() => {
-              void flushPatch() // que el diff "vs actual" use lo último escrito
-              setHistoryOpen(true)
-            }}
-            title="Historial de versiones"
-            className="flex items-center gap-1 rounded-md px-2 py-1 transition hover:bg-muted hover:text-foreground"
-          >
-            <History size={13} /> Historial
-          </button>
+      {/* Barra de estado PERMANENTE: sticky con fondo sólido (no translúcido) */}
+      <div className="sticky top-0 z-20 -mx-6 bg-card px-6 py-2">
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span>{words.toLocaleString('es-ES')} palabras</span>
+          <span className="flex items-center gap-1">
+            {saved ? (
+              <>
+                <Check size={13} /> Guardado
+              </>
+            ) : (
+              <>
+                <Loader2 size={13} className="animate-spin" /> Guardando…
+              </>
+            )}
+          </span>
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              onClick={() => {
+                void flushPatch()
+                setStyleOpen(true)
+              }}
+              title="Estilo: repeticiones y vocabulario"
+              className="flex items-center gap-1 rounded-md px-2 py-1 transition hover:bg-muted hover:text-foreground"
+            >
+              <Sparkles size={13} /> Estilo
+            </button>
+            <button
+              onClick={() => {
+                void flushPatch()
+                setHistoryOpen(true)
+              }}
+              title="Historial de versiones"
+              className="flex items-center gap-1 rounded-md px-2 py-1 transition hover:bg-muted hover:text-foreground"
+            >
+              <History size={13} /> Historial
+            </button>
+          </div>
         </div>
       </div>
 
-            {/* Barra de herramientas (sticky) */}
-      <div className="sticky top-0 z-10 -mx-6 mt-4 px-6 py-2 pointer-events-none">
+      {/* Barra de herramientas (sticky, pegada debajo del estado) */}
+      <div className="sticky top-10 z-10 -mx-6 px-6 py-2 pointer-events-none">
         {editor && readyHtml !== null && (
           <Toolbar editor={editor} chapter={chapter} blobToId={blobToId} />
         )}
