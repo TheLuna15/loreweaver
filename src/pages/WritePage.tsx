@@ -203,14 +203,13 @@ export function WritePage() {
         )}
 
         <div className="relative flex-1 overflow-y-auto">
-          {/* Enfoque: en escritorio siempre visible (entrar/salir); en móvil solo
-              para SALIR (entrar se hace desde la barra de arriba). */}
+          {/* Botón de enfoque: dentro del área pero antes del contenido */}
           <button
             onClick={() => setFocus((f) => !f)}
             title={focus ? 'Salir del modo enfoque' : 'Modo enfoque'}
             aria-label={focus ? 'Salir del modo enfoque' : 'Modo enfoque'}
             className={cn(
-              'absolute right-4 top-4 z-20 h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground',
+              'fixed right-5 top-3 z-50 h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground',
               focus ? 'flex' : 'hidden md:flex',
             )}
           >
