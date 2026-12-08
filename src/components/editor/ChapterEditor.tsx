@@ -558,6 +558,7 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
       </div>
 
       {/* Barra de estado PERMANENTE: sticky con fondo sólido (no translúcido) */}
+      {/* COMENTADO - reemplazado por barra integrada
       <div className="sticky top-0 z-20 -mx-6 bg-card px-6 py-2">
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span>{words.toLocaleString('es-ES')} palabras</span>
@@ -596,13 +597,64 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
           </div>
         </div>
       </div>
+      */}
+
+            {/* Barra permanente integrada (Fase 1): estado + herramientas en un solo bloque */}
+      <div className="sticky top-0 z-20 -mx-6 border-b border-border bg-card px-6 py-2">
+        {/* Fila superior: palabras, guardado, estilo, historial */}
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span>{words.toLocaleString('es-ES')} palabras</span>
+          <span className="flex items-center gap-1">
+            {saved ? (
+              <>
+                <Check size={13} /> Guardado
+              </>
+            ) : (
+              <>
+                <Loader2 size={13} className="animate-spin" /> Guardando…
+              </>
+            )}
+          </span>
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              onClick={() => {
+                void flushPatch()
+                setStyleOpen(true)
+              }}
+              title="Estilo: repeticiones y vocabulario"
+              className="flex items-center gap-1 rounded-md px-2 py-1 transition hover:bg-muted hover:text-foreground"
+            >
+              <Sparkles size={13} /> Estilo
+            </button>
+            <button
+              onClick={() => {
+                void flushPatch()
+                setHistoryOpen(true)
+              }}
+              title="Historial de versiones"
+              className="flex items-center gap-1 rounded-md px-2 py-1 transition hover:bg-muted hover:text-foreground"
+            >
+              <History size={13} /> Historial
+            </button>
+          </div>
+        </div>
+
+        {/* Fila inferior: Toolbar (se mantiene su diseño original con sombreado) */}
+        {editor && readyHtml !== null && (
+          <div className="mt-2">
+            <Toolbar editor={editor} chapter={chapter} blobToId={blobToId} />
+          </div>
+        )}
+      </div>
 
       {/* Barra de herramientas (sticky, pegada debajo del estado) */}
+      {/* COMENTADO - reemplazado por barra integrada
       <div className="sticky top-10 z-10 -mx-6 px-6 py-2 pointer-events-none">
         {editor && readyHtml !== null && (
           <Toolbar editor={editor} chapter={chapter} blobToId={blobToId} />
         )}
       </div>
+      */}
 
       {/* Lienzo de escritura */}
       <div className="flex-1 cursor-text pb-40 pt-6" onClick={() => editor?.chain().focus().run()}>
