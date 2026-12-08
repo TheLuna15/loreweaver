@@ -147,10 +147,12 @@ function toggleAlign(editor: Editor, align: 'left' | 'center' | 'right') {
   editor,
   chapter,
   blobToId,
+  stuck,
 }: {
   editor: Editor
   chapter: Chapter
   blobToId: { current: Map<string, string> }
+  stuck?: boolean
 }) {
   // Forzamos re-render al cambiar la seleccion para resaltar botones activos
   const [, force] = useState(0)
@@ -164,12 +166,10 @@ function toggleAlign(editor: Editor, align: 'left' | 'center' | 'right') {
     }
   }, [editor])
 
-  const Divider = () => <div className="mx-1 h-5 w-px bg-border" />
+const Divider = () => <div className="mx-1.5 h-6 w-px bg-border/70" />
 
   return (
-<div className="pointer-events-auto flex flex-wrap items-center gap-0.6 rounded-xl border border-black/15 
-dark:border-white/20 bg-card p-1 shadow-[0_0_18px_1px_var(--background)] 
-dark:shadow-[0_0_18px_1px_var(--background)]">
+<div className={cn('flex flex-wrap items-center gap-0.6', stuck ? 'pt-0 pb-1.5' : 'py-1.5')}>
 
       <ToolbarButton
         title="Negrita (Ctrl+B)"
@@ -363,6 +363,37 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
   const patchData = useRef<Partial<Chapter>>({})
   const patchTimer = useRef<number | null>(null)
   const lastWords = useRef(chapter.wordCount)
+
+  // Detecta si la barra sticky ya se "pegó" al tope (para compactarla).
+  // Ojo: el scroll no ocurre en window, sino en el contenedor interno del
+  // layout (sidebar + área con overflow). Buscamos ese ancestro scrolleable.
+  const barRef = useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = useState(false)
+
+  useEffect(() => {
+    const el = barRef.current
+    if (!el) return
+
+    let scroller: HTMLElement | null = el.parentElement
+    while (scroller && scroller !== document.body) {
+      const oy = getComputedStyle(scroller).overflowY
+      if (oy === 'auto' || oy === 'scroll') break
+      scroller = scroller.parentElement
+    }
+
+    const isWindow = !scroller || scroller === document.documentElement
+
+    const onScroll = () => {
+      const top = el.getBoundingClientRect().top
+      const limit = isWindow ? 0 : scroller!.getBoundingClientRect().top
+      setStuck(top <= limit + 1)
+    }
+
+    onScroll()
+    const target: HTMLElement | Window = isWindow ? window : scroller!
+    target.addEventListener('scroll', onScroll, { passive: true })
+    return () => target.removeEventListener('scroll', onScroll)
+  }, [])
 
   async function flushPatch() {
     if (Object.keys(patchData.current).length === 0) return
@@ -599,8 +630,14 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
       </div>
       */}
 
-            {/* Barra permanente integrada (Fase 1): estado + herramientas en un solo bloque */}
-      <div className="sticky top-0 z-20 -mx-6 border-b border-border bg-card px-6 py-2">
+      {/* Barra permanente integrada (Fase 1): estado + herramientas en un solo bloque */}
+      <div
+        ref={barRef}
+        className={cn(
+          'sticky top-0 z-20 -mx-6 border-b border-border bg-card px-6 transition-all duration-200',
+          stuck ? 'pt-1 pb-0' : 'pt-2 pb-0',
+        )}
+      >
         {/* Fila superior: palabras, guardado, estilo, historial */}
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span>{words.toLocaleString('es-ES')} palabras</span>
@@ -639,10 +676,10 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
           </div>
         </div>
 
-        {/* Fila inferior: Toolbar (se mantiene su diseño original con sombreado) */}
+        {/* Fila inferior: Toolbar (se compacta al pegarse) */}
         {editor && readyHtml !== null && (
-          <div className="mt-2">
-            <Toolbar editor={editor} chapter={chapter} blobToId={blobToId} />
+          <div className={stuck ? 'mt-0' : 'mt-2'}>
+          <Toolbar editor={editor} chapter={chapter} blobToId={blobToId} stuck={stuck} />
           </div>
         )}
       </div>
@@ -657,7 +694,7 @@ export function ChapterEditor({ chapter }: { chapter: Chapter }) {
       */}
 
       {/* Lienzo de escritura */}
-      <div className="flex-1 cursor-text pb-40 pt-6" onClick={() => editor?.chain().focus().run()}>
+      <div className="flex-1 cursor-text pb-40 pt-5" onClick={() => editor?.chain().focus().run()}>
         <EditorContent editor={editor} />
       </div>
 
